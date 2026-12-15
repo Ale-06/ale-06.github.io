@@ -16,8 +16,10 @@
     var comma = m[0].indexOf(',') !== -1;
     var before = original.slice(0, m.index), after = original.slice(m.index + m[0].length);
     var start = null, duration = 1400;
-    // Hold the final width while counting, so the text around the number does not shift.
-    if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+    // Hold the final width while counting, so the text around the number does not shift; released when counting ends,
+    // because a width measured before the web font arrives can be too wide for good (Ale's iPhone, 2026-12-14).
+    var wasInline = getComputedStyle(el).display === 'inline';
+    if (wasInline) el.style.display = 'inline-block';
     el.style.minWidth = el.getBoundingClientRect().width + 'px';
     function format(v) {
       var s = v.toFixed(decimals);
@@ -29,7 +31,7 @@
       var p = Math.min((t - start) / duration, 1);
       var eased = 1 - Math.pow(1 - p, 3);
       if (p < 1) { el.textContent = format(target * eased); requestAnimationFrame(frame); }
-      else { el.textContent = original; el.dataset.counted = 'true'; }
+      else { el.textContent = original; el.style.minWidth = ''; if (wasInline) el.style.display = ''; el.dataset.counted = 'true'; }
     }
     el.textContent = format(0);
     requestAnimationFrame(frame);
